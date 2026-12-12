@@ -1,0 +1,153 @@
+=====================================================================
+                    IMTIHON TOPSHIRIG'I
+           Mavzu: ASP.NET Core Web API — Book CRUD
+=====================================================================
+
+Topshiriq:
+Darsda qilingan "ContactsCrud" loyihasiga o'xshab, kitoblar (Book)
+bilan ishlaydigan CRUD Web API loyihasini noldan yarating.
+Ma'lumotlar JSON faylda saqlanishi kerak (ma'lumotlar bazasi ishlatilmaydi).
+
+Yakuniy loyhani githubga qo'yib public qilib ustizni lichkasiga tashlaymiz GitHub linkni!!!
+
+---------------------------------------------------------------------
+1. LOYIHA TUZILISHI
+---------------------------------------------------------------------
+
+Solution nomi:  BooksCrud
+Loyiha nomi:    Books.Api   (ASP.NET Core Web API, Controllers bilan)
+Loyiha "src" papkasi ichida joylashsin.
+
+Papkalar va fayllar:
+
+  BooksCrud/
+  └── src/
+      └── Books.Api/
+          ├── Controllers/
+          │   └── BooksController.cs
+          ├── Models/
+          │   └── Book.cs
+          ├── Services/
+          │   ├── IBookService.cs
+          │   └── BookService.cs
+          ├── Data/
+          │   └── Books.json
+          └── Program.cs
+
+Keraksiz fayllar (WeatherForecast.cs, WeatherForecastController.cs)
+o'chirib tashlansin.
+
+
+---------------------------------------------------------------------
+2. MODEL — Book  (Models/Book.cs)
+---------------------------------------------------------------------
+
+Book klassi quyidagi property'larga ega bo'lsin:
+
+  | Property     | Turi      | Izoh                                   |
+  |--------------|-----------|----------------------------------------|
+  | BookId       | Guid      | Kitobning unikal identifikatori        |
+  | Title        | string    | Kitob nomi                             |
+  | Author       | string    | Muallif                                |
+  | Year         | int       | Nashr qilingan yili                    |
+  | Price        | decimal   | Narxi                                  |
+  | CreatedAt    | DateTime  | Qo'shilgan vaqti                       |
+  | UpdatedAt    | DateTime  | Oxirgi marta o'zgartirilgan vaqti      |
+
+Namespace: Books.Api.Models
+
+
+---------------------------------------------------------------------
+3. SERVICE INTERFEYSI  (Services/IBookService.cs)
+---------------------------------------------------------------------
+
+IBookService interfeysi quyidagi metodlarni e'lon qilsin:
+
+  Guid        Add(Book book);
+  void        Update(Guid id, Book book);
+  void        Delete(Guid id);
+  List<Book>  GetAll();
+  Book?       GetById(Guid id);
+
+
+---------------------------------------------------------------------
+4. SERVICE  (Services/BookService.cs)
+---------------------------------------------------------------------
+
+BookService klassi IBookService interfeysini implement qilsin.
+
+Talablar:
+  a) Ma'lumotlar "Data/Books.json" faylida saqlanadi.
+     Fayl yo'li Directory.GetCurrentDirectory() va Path.Combine()
+     yordamida hosil qilinsin.
+  b) Agar fayl mavjud bo'lmasa — u avtomatik yaratilsin
+     (CheckFile() private metodi).
+  c) Konstruktorda fayldan barcha kitoblar o'qib olinib,
+     List<Book> ichida saqlansin.
+  d) JSON bilan ishlash uchun System.Text.Json (JsonSerializer)
+     ishlatilsin.
+  e) Fayl bo'sh bo'lsa, GetFromFile() bo'sh ro'yxat qaytarsin
+     (xatolik bermasin).
+  f) Har bir o'zgarishdan keyin (Add, Update, Delete) ro'yxat faylga
+     qayta yozilsin (Save() private metodi).
+
+Metodlar mantig'i:
+  - Add      -> BookId = Guid.NewGuid(), CreatedAt va UpdatedAt =
+                DateTime.Now qilib qo'yiladi, ro'yxatga qo'shiladi,
+                saqlanadi va yangi BookId qaytariladi.
+  - GetAll   -> barcha kitoblarni qaytaradi.
+  - GetById  -> berilgan id bo'yicha kitobni qaytaradi,
+                topilmasa null qaytaradi.
+  - Update   -> id bo'yicha kitob topiladi; topilmasa hech narsa
+                qilinmaydi. Topilsa Title, Author, Year, Price
+                yangilanadi, UpdatedAt = DateTime.Now, saqlanadi.
+                (BookId va CreatedAt O'ZGARMASLIGI kerak!)
+  - Delete   -> id bo'yicha kitob topiladi va o'chiriladi,
+                so'ng saqlanadi. Topilmasa hech narsa qilinmaydi.
+
+
+---------------------------------------------------------------------
+5. CONTROLLER  (Controllers/BooksController.cs)
+---------------------------------------------------------------------
+
+  - [ApiController] va [Route("api/books")] atributlari bo'lsin.
+  - ControllerBase'dan meros olsin.
+  - Konstruktorda IBookService turidagi private readonly maydonga
+    BookService obyekti berilsin.
+
+Endpoint'lar:
+
+  | HTTP metod | Yo'l (URL)             | Vazifasi                     |
+  |------------|------------------------|------------------------------|
+  | GET        | api/books/GetAll       | Barcha kitoblar ro'yxati     |
+  | GET        | api/books/GetById?id=  | Id bo'yicha bitta kitob      |
+  | POST       | api/books/Create       | Yangi kitob qo'shish         |
+  |            |                        | (yangi BookId qaytaradi)     |
+  | PUT        | api/books/Update?id=   | Kitobni tahrirlash           |
+  | DELETE     | api/books/Delete?id=   | Kitobni o'chirish            |
+
+
+---------------------------------------------------------------------
+6. Program.cs
+---------------------------------------------------------------------
+
+  - Controllers ro'yxatdan o'tkazilsin (AddControllers, MapControllers).
+  - OpenAPI va Swagger UI ulansin, ya'ni loyiha ishga tushganda
+    /swagger sahifasida barcha endpoint'lar ko'rinib, ularni
+    sinab ko'rish mumkin bo'lsin.
+
+
+---------------------------------------------------------------------
+7. TEKSHIRISH (himoya paytida ko'rsatiladi)
+---------------------------------------------------------------------
+
+Swagger orqali quyidagilarni ko'rsating:
+  1) Kamida 3 ta kitob qo'shing (Create).
+  2) GetAll orqali hammasini chiqaring.
+  3) GetById orqali bitta kitobni chiqaring.
+  4) Bitta kitobni Update qiling — UpdatedAt o'zgarganini,
+     CreatedAt esa o'zgarmaganini ko'rsating.
+  5) Bitta kitobni Delete qiling va GetAll orqali tekshiring.
+  6) Loyihani to'xtatib, qayta ishga tushiring — ma'lumotlar
+     Books.json faylida saqlanib qolganini ko'rsating.
+
